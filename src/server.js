@@ -1,41 +1,55 @@
-const express = require('express');
-const routes = require('./routes');
-const { ready, db } = require('../db');
-const { seed } = require('./seed_keys');
+const express = require("express");
+const routes = require("./routes");
+const { ready, db } = require("../db");
+const { seed } = require("./seed_keys");
 
 const app = express();
 app.use(express.json());
-app.use('/', routes);
+app.use("/", routes);
 
-// Export app for tests (NO .listen here)
+// Export app for tests
 module.exports = app;
 
+/* ------------------------------------------------------------------
+   BOOTSTRAP FUNCTION
+   Ensures database is ready and seeded BEFORE server listens.
+-------------------------------------------------------------------*/
 async function bootstrap() {
-  await ready;
+  try {
+    await ready; // Ensure tables exist
 
-  db.get(`SELECT COUNT(*) as c FROM keys`, async (err, row) => {
-    if (err) {
-      console.error("DB check error:", err);
-      return;
-    }
+    const row = await new Promise((resolve, reject) => {
+      db.get(`SELECT COUNT(*) as c FROM keys`, (err, row) => {
+        if (err) reject(err);
+        else resolve(row);
+      });
+    });
+
     if (row.c === 0) {
-      console.log("⚠️ No keys → Seeding…");
-      try {
-        await seed();
-        console.log("✅ DB seeded");
-      } catch (seedErr) {
-        console.error("Seed failure:", seedErr);
-      }
+      console.log("⚠️ No keys found — seeding initial RSA keys…");
+      await seed();
+      console.log("✅ Key seeding complete.");
     }
-  });
+  } catch (err) {
+    console.error("❌ Bootstrap error:", err);
+    throw err;
+  }
 }
 
-// ✅ Only start listener if NOT running in tests
+/* ------------------------------------------------------------------
+   START SERVER ONLY IF NOT IN TEST ENVIRONMENT
+-------------------------------------------------------------------*/
 if (require.main === module) {
   const PORT = 8080;
-  bootstrap().then(() => {
-    app.listen(PORT, () => 
-      console.log(`✅ JWKS Server running on http://localhost:${PORT}`)
-    );
-  });
+
+  bootstrap()
+    .then(() => {
+      app.listen(PORT, () =>
+        console.log(`🚀 JWKS Server running on http://localhost:${PORT}`)
+      );
+    })
+    .catch(err => {
+      console.error("Fatal startup error:", err);
+      process.exit(1);
+    });
 }

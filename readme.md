@@ -127,3 +127,25 @@ curl http://localhost:8080/.well-known/jwks.json
 ![Gradebot](./screenshots/tests_passed.png)
 
 ---
+
+### ###########################  Project3 Analysis ############################################################
+Follow the screenshots in the same order attached here to Run the repo as part of Project3
+
+### AES Encryption of Private Keys 
+![AES Encryption of Private Keys Screenshot](./screenshots/Env_32_Bytes_Key_Config.png)
+
+### User Registration
+![User Registration Screenshot](./screenshots/User_Registration.png)
+
+### Logging Authentication Requests
+![Logging Authentication Requests Screenshot](./screenshots/Auth_Endpoint.png)
+
+### Gradebot Results
+![Gradebot Results Screenshot](./screenshots/GradeBot_Project3_Results.png)
+
+### Overall DB Results
+![sqlite DB DATA](./screenshots/DB_Results_GradeBot_Project3.png)
+
+### TestCases Results
+![TestCases Results](./screenshots/Project3_TestCase_Results.png)
+
